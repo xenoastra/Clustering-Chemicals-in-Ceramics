@@ -6,13 +6,15 @@ The goal is to investigate whether the ceramic samples can be grouped based on s
 1. Run the following pip commands to ensure you have all the modules needed
 ```
 pip install pandas numpy matplotlib scikit-learn scipy
-pip install pandas numpy matplotlib scikit-learn scipy
 ```
 2. Download the Python File "clusteringceramics.py" and the "Chemical Composion of Ceramic.csv"
 Keep the two files in a folder called "data"
 
 3. Run the File "clusteringceramics.py"
-
+You will see two graphs
+A) Elbow Method
+<img width="724" height="575" alt="Screenshot 2026-11-26 225821" src="https://github.com/user-attachments/assets/08e37cb3-bfb1-4530-8380-31051e11ed71" />
+This graph evaluates different numbers of clusters (k) by measuring inertia, which represents the within-cluster variation. Inertia decreases significantly from 1 to 3 clusters, but the reduction becomes more gradual beyond k=3. This suggests that 3 clusters provide a reasonable balance between grouping similar samples and avoiding unnecessary additional clusters.
    
 ## Features
 - **Data Preprocessing:** Removes non-numeric identifying columns and standardizes chemical composition data using StandardScaler.
