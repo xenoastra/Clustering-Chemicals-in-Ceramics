@@ -1,6 +1,6 @@
 # Clustering-Chemicals-in-Ceramics
 A Python-based project using K-Means and hierarchical clustering to identify patterns in ceramic chemical compositions, with PCA for dimensionality reduction and visualization using unsupervised Machine learning
-THe goal is to investigate whether the ceramic samples can be grouped based on similarities in their chemical cmposition.
+The goal is to investigate whether the ceramic samples can be grouped based on similarities in their chemical cmposition.
 
 ## Setup & Demo
 1. Run the following pip commands to ensure you have all the modules needed
