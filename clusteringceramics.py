@@ -6,7 +6,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.cluster import KMeans
 from scipy.cluster import hierarchy
 
-data = pd.read_csv(r'../data/Chemical Composion of Ceramic.csv')
+data = pd.read_csv('Chemical Composion of Ceramic.csv')
 X = data.drop(['Ceramic Name', 'Part'], axis=1)
 
 scaler = StandardScaler()
@@ -37,31 +37,58 @@ diff = np.diff(inertias)
 elbow_index = np.argmin(diff) + 1
 # optimal = kval_range[elbow_index]
 
-# kmeans = KMeans(n_clusters=optimal, random_state=42)
+kmeans = KMeans(n_clusters=optimal, random_state=42)
 labels = kmeans.fit_predict(X_scaled)
 
-colors = plt.cm.viridis(np.linspace(0, 1.5, len(X.columns)))
+# Add cluster labels to original data
+data['Cluster'] = labels
+
+# Compare average chemical concentrations
+cluster_means = data.groupby('Cluster')[X.columns].mean()
+
+print(cluster_means.round(2))
+
+colors = plt.cm.viridis(np.linspace(0, 1.5, optimal))
 plt.figure(figsize=(10, 8))
 
-# points = X_pca[labels]
-for i, color in zip(range(len(X.columns)), colors):
-    # points = X_pca[labels == i]
-    plt.scatter(X_pca[labels == i, 0], X_pca[labels == i, 1], c=color, alpha=0.5, label=f'Chemical {i + 1}')
+for i, color in zip(range(optimal), colors):
+    points = X_pca[labels == i]
+    plt.scatter(points[:, 0], points[:, 1],
+                c=[color], alpha=0.5, label=f'Cluster {i + 1}')
+    
+cluster_colors = ['red', 'black', 'blue']
 
-cluster_colors = ['red', 'black']
-for i, color in enumerate(cluster_colors):
+for i, color in enumerate(cluster_colors[:optimal]):
     points = X_pca[labels == i]
     center = np.mean(points, axis=0)
-    radius = np.max(np.linalg.norm(points - center, axis=1))
-    circle = plt.Circle((center[0], center[1]), radius, color=color, fill=False, linestyle='dashed')
-    plt.scatter(center[0], center[1], marker='*', s=200, c=color, edgecolor='black', label=f'Centroid {i + 1}')
+
+    # Use a smaller radius based on average distance
+    distances = np.linalg.norm(points - center, axis=1)
+    radius = np.mean(distances)
+
+    circle = plt.Circle(
+        (center[0], center[1]),
+        radius,
+        color=color,
+        fill=False,
+        linestyle='dashed'
+    )
+
+    plt.scatter(
+        center[0], center[1],
+        marker='*', s=200,
+        c=color, edgecolor='black',
+        label=f'Centroid {i + 1}'
+    )
+
     plt.gca().add_patch(circle)
 
 plt.xlabel('Chemical composion 1')
 plt.ylabel('Chemical composion 2')
 plt.title(f'K-Means Clustering for Chemicals in Ceramics in {optimal} Clusters')
 
-plt.legend()
+plt.legend(loc='upper left', bbox_to_anchor=(1.02, 1))
+plt.tight_layout()
 plt.show()
 
 plt.figure(figsize=(15, 8))
